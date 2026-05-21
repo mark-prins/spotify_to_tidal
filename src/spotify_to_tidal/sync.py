@@ -333,8 +333,12 @@ async def sync_playlist(spotify_session: spotipy.Spotify, tidal_session: tidalap
         add_multiple_tracks_to_playlist(tidal_playlist, new_tidal_track_ids[len(old_tidal_track_ids):])
     else:
         # Erase old playlist and add new tracks from scratch if any reordering occured
-        clear_tidal_playlist(tidal_playlist)
-        add_multiple_tracks_to_playlist(tidal_playlist, new_tidal_track_ids)
+        # print(f"Reordering detected in playlist '{spotify_playlist['name']}' ('{spotify_playlist['id']}'), clearing Tidal playlist and re-adding tracks in correct order")
+        try:
+            clear_tidal_playlist(tidal_playlist)
+            add_multiple_tracks_to_playlist(tidal_playlist, new_tidal_track_ids)
+        except Exception as e:
+            print(f"Warning: failed to remove tracks from Tidal playlist '{spotify_playlist['name']}': {e}")  
 
 async def sync_favorites(spotify_session: spotipy.Spotify, tidal_session: tidalapi.Session, config: dict):
     """ sync user favorites to tidal """
